@@ -9,6 +9,11 @@ INPUT_FILE = BASE_DIR / "qeshm_air_reviews.xlsx"
 OUTPUT_DIR = BASE_DIR / "outputs" / "qeshm_air"
 AIRLINE_NAME = "قشم ایر"
 
+# نام‌های محتمل ستون تاریخ در فایل‌های ورودی مختلف (برای تحلیل روند زمانی)؛
+# اولین موردی که در فایل پیدا شود استفاده می‌شود. مقدار ستون می‌تواند میلادی
+# یا شمسی (مثل «۹ مهر ۱۴۰۳») باشد؛ date_utils.py هر دو را می‌فهمد.
+DATE_COLUMN_CANDIDATES = ["date_gregorian", "تاریخ", "date", "date_jalali"]
+
 # فونت فارسی برای WordCloud و نمودارها. یک فونت با پشتیبانی از حروف فارسی
 # (مثل Vazirmatn) دانلود و در این مسیر قرار دهید:
 # https://github.com/rastikerdar/vazirmatn/releases
