@@ -1,2 +1,4 @@
 __pycache__/
 *.pyc
+sentiment_analysis/outputs/
+sentiment_analysis/qeshm_air_reviews.xlsx
