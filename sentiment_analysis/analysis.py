@@ -7,13 +7,21 @@ from feature_extraction import extract_features, detect_sentiment_for_feature, s
 from text_utils import clean_text, normalize_persian_text
 
 
-def analyze_reviews(df: pd.DataFrame, text_column: str) -> pd.DataFrame:
+def analyze_reviews(df: pd.DataFrame, text_column: str, date_column: str | None = None) -> pd.DataFrame:
     """هر نظر را به بند تقسیم می‌کند، ویژگی‌های هر بند را پیدا و برای هر کدام
     احساس مستقل تشخیص می‌دهد. خروجی یک ردیف به ازای هر (نظر، ویژگی) است.
+
+    اگر ``date_column`` داده شود (مثلاً ``date_gregorian``)، تاریخ همان نظر هم
+    در ستون ``review_date`` تکرار می‌شود تا بعداً برای تحلیل روند زمانی
+    (``trend_analysis.py``) استفاده شود.
     """
     rows = []
+    has_date = date_column is not None and date_column in df.columns
 
-    for review_text in df[text_column]:
+    for _, row in df.iterrows():
+        review_text = row[text_column]
+        review_date = row[date_column] if has_date else None
+
         normalized = normalize_persian_text(review_text)
         clauses = split_into_clauses(normalized)
 
@@ -26,6 +34,7 @@ def analyze_reviews(df: pd.DataFrame, text_column: str) -> pd.DataFrame:
                 sentiment, positive_score, negative_score = detect_sentiment_for_feature(clause, feature)
                 rows.append({
                     "review_text": review_text,
+                    "review_date": review_date,
                     "feature": feature,
                     "matched_keyword": matched_keyword,
                     "clause": clause,
@@ -35,7 +44,7 @@ def analyze_reviews(df: pd.DataFrame, text_column: str) -> pd.DataFrame:
                 })
 
     columns = [
-        "review_text", "feature", "matched_keyword", "clause",
+        "review_text", "review_date", "feature", "matched_keyword", "clause",
         "sentiment", "positive_score", "negative_score",
     ]
     return pd.DataFrame(rows, columns=columns)

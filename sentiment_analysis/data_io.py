@@ -31,8 +31,13 @@ def load_reviews(input_path, text_column: str | None = None) -> tuple[pd.DataFra
     return df, text_column
 
 
-def save_outputs(details_df: pd.DataFrame, summary_df: pd.DataFrame, output_dir) -> Path:
-    """جدول جزئیات و جدول خلاصه را در یک فایل اکسل (دو شیت) ذخیره می‌کند."""
+def save_outputs(
+    details_df: pd.DataFrame,
+    summary_df: pd.DataFrame,
+    output_dir,
+    trend_df: pd.DataFrame | None = None,
+) -> Path:
+    """جدول جزئیات، خلاصه و (در صورت وجود) روند زمانی را در یک فایل اکسل چندشیتی ذخیره می‌کند."""
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
 
@@ -40,6 +45,8 @@ def save_outputs(details_df: pd.DataFrame, summary_df: pd.DataFrame, output_dir)
     with pd.ExcelWriter(excel_path, engine="openpyxl") as writer:
         details_df.to_excel(writer, sheet_name="جزئیات", index=False)
         summary_df.to_excel(writer, sheet_name="خلاصه ویژگی‌ها", index=False)
+        if trend_df is not None and not trend_df.empty:
+            trend_df.to_excel(writer, sheet_name="روند زمانی", index=False)
 
     print(f"خروجی اکسل ذخیره شد: {excel_path}")
     return excel_path

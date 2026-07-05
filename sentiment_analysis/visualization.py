@@ -11,7 +11,7 @@ from wordcloud import WordCloud
 from config import FONT_PATH, MPL_AUTO_SHAPES_ARABIC
 
 
-def _shape_fa(text: str) -> str:
+def shape_fa(text: str) -> str:
     """حروف فارسی را برای نمایش صحیح (به‌هم‌چسبیده و راست‌به‌چپ) در matplotlib آماده می‌کند.
 
     اگر ``MPL_AUTO_SHAPES_ARABIC`` در config.py برابر True باشد، یعنی خودِ
@@ -23,7 +23,7 @@ def _shape_fa(text: str) -> str:
     return get_display(arabic_reshaper.reshape(text))
 
 
-def _fa_font_prop() -> font_manager.FontProperties:
+def get_fa_font_prop() -> font_manager.FontProperties:
     if FONT_PATH.exists():
         return font_manager.FontProperties(fname=str(FONT_PATH))
     return font_manager.FontProperties()
@@ -56,11 +56,11 @@ def generate_wordcloud(freq_dict: dict, output_path, title: str) -> bool:
         font_path=str(FONT_PATH),
     ).generate_from_frequencies(reshaped_freq)
 
-    font_prop = _fa_font_prop()
+    font_prop = get_fa_font_prop()
     plt.figure(figsize=(14, 8))
     plt.imshow(wc, interpolation="bilinear")
     plt.axis("off")
-    plt.title(_shape_fa(title), fontproperties=font_prop, fontsize=18)
+    plt.title(shape_fa(title), fontproperties=font_prop, fontsize=18)
     plt.tight_layout()
     plt.savefig(output_path, dpi=150)
     plt.close()
@@ -74,14 +74,14 @@ def _bar_chart(data, x_col: str, y_col: str, title: str, color: str, output_path
         print(f"[هشدار] داده‌ای برای نمودار «{title}» وجود ندارد؛ رد شد.")
         return
 
-    labels = [_shape_fa(v) for v in data[x_col]]
+    labels = [shape_fa(v) for v in data[x_col]]
 
     plt.figure(figsize=(10, 6))
     plt.barh(labels, data[y_col], color=color)
     plt.gca().invert_yaxis()
-    plt.title(_shape_fa(title), fontproperties=font_prop, fontsize=16)
+    plt.title(shape_fa(title), fontproperties=font_prop, fontsize=16)
     plt.yticks(fontproperties=font_prop, fontsize=12)
-    plt.xlabel(_shape_fa("تعداد اشاره‌ها"), fontproperties=font_prop, fontsize=12)
+    plt.xlabel(shape_fa("تعداد اشاره‌ها"), fontproperties=font_prop, fontsize=12)
     plt.tight_layout()
     plt.savefig(output_path, dpi=150)
     plt.close()
@@ -97,7 +97,7 @@ def plot_top_features(summary_df, output_dir, top_n: int = 10) -> None:
         print("[هشدار] جدول خلاصه خالی است؛ نموداری رسم نشد.")
         return
 
-    font_prop = _fa_font_prop()
+    font_prop = get_fa_font_prop()
 
     strengths = (
         summary_df[summary_df["final_label"] == "نقطه قوت"]
