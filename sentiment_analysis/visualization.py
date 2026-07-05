@@ -8,11 +8,18 @@ from bidi.algorithm import get_display
 from matplotlib import font_manager
 from wordcloud import WordCloud
 
-from config import FONT_PATH
+from config import FONT_PATH, MPL_AUTO_SHAPES_ARABIC
 
 
 def _shape_fa(text: str) -> str:
-    """حروف فارسی را برای نمایش صحیح (به‌هم‌چسبیده و راست‌به‌چپ) در matplotlib آماده می‌کند."""
+    """حروف فارسی را برای نمایش صحیح (به‌هم‌چسبیده و راست‌به‌چپ) در matplotlib آماده می‌کند.
+
+    اگر ``MPL_AUTO_SHAPES_ARABIC`` در config.py برابر True باشد، یعنی خودِ
+    Matplotlib روی این سیستم قبلاً حروف را می‌چسباند و راست‌به‌چپ می‌کند؛ در آن
+    صورت متن خام را بدون تغییر برمی‌گردانیم تا دوبار پردازش (و برعکس شدن) نشود.
+    """
+    if MPL_AUTO_SHAPES_ARABIC:
+        return text
     return get_display(arabic_reshaper.reshape(text))
 
 
