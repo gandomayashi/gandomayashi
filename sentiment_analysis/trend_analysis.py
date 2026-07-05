@@ -52,8 +52,12 @@ def build_feature_trend_table(details_df: pd.DataFrame, freq: str = "Q") -> pd.D
     return counts[ordered_columns]
 
 
+def _slugify_feature(feature: str) -> str:
+    return feature.replace(" ", "_").replace("‌", "_")
+
+
 def plot_feature_trends(trend_df: pd.DataFrame, output_dir, features=None, top_n: int = 6) -> None:
-    """برای هر ویژگی یک نمودار خطیِ روند net_score در طول زمان، در یک شبکه‌ی مشترک رسم می‌کند."""
+    """برای هر ویژگی یک نمودار خطیِ روند net_score در طول زمان، در فایل جداگانه رسم می‌کند."""
     output_dir = Path(output_dir)
 
     if trend_df.empty:
@@ -69,30 +73,23 @@ def plot_feature_trends(trend_df: pd.DataFrame, output_dir, features=None, top_n
         )
 
     font_prop = get_fa_font_prop()
-    cols = 2
-    rows = (len(features) + cols - 1) // cols
-    fig, axes = plt.subplots(rows, cols, figsize=(14, 4 * rows), squeeze=False)
+    trends_dir = output_dir / "feature_trends"
+    trends_dir.mkdir(parents=True, exist_ok=True)
 
-    for idx, feature in enumerate(features):
-        ax = axes[idx // cols][idx % cols]
+    for feature in features:
         feature_data = trend_df[trend_df["feature"] == feature]
 
-        ax.plot(feature_data["period"], feature_data["net_score"], marker="o", color="#2e6f95")
-        ax.axhline(0, color="gray", linewidth=0.8, linestyle="--")
-        ax.set_ylim(-1.05, 1.05)
-        ax.set_title(shape_fa(feature), fontproperties=font_prop, fontsize=13)
-        ax.tick_params(axis="x", rotation=45)
-        for label in ax.get_xticklabels():
-            label.set_fontproperties(font_prop)
+        plt.figure(figsize=(9, 5))
+        plt.plot(feature_data["period"], feature_data["net_score"], marker="o", color="#2e6f95")
+        plt.axhline(0, color="gray", linewidth=0.8, linestyle="--")
+        plt.ylim(-1.05, 1.05)
+        plt.title(shape_fa(f"روند «{feature}»"), fontproperties=font_prop, fontsize=15)
+        plt.xticks(rotation=45, fontproperties=font_prop)
+        plt.ylabel(shape_fa("امتیاز خالص احساس"), fontproperties=font_prop, fontsize=12)
+        plt.tight_layout()
 
-    for idx in range(len(features), rows * cols):
-        fig.delaxes(axes[idx // cols][idx % cols])
+        output_path = trends_dir / f"trend_{_slugify_feature(feature)}.png"
+        plt.savefig(output_path, dpi=150)
+        plt.close()
 
-    fig.suptitle(shape_fa("روند احساس نسبت به هر ویژگی در طول زمان"), fontproperties=font_prop, fontsize=16)
-    plt.tight_layout()
-
-    output_path = output_dir / "feature_trends.png"
-    plt.savefig(output_path, dpi=150)
-    plt.close()
-
-    print(f"نمودار روند زمانی ذخیره شد: {output_path}")
+        print(f"نمودار روند «{feature}» ذخیره شد: {output_path}")
