@@ -1,0 +1,26 @@
+# محیط مجازی و بایت‌کد پایتون
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+*.egg-info/
+
+# اطلاعات محرمانه
+.env
+
+# داده‌های تولیدشده در زمان اجرا
+data/raw/*
+data/processed/*
+data/checkpoints/*
+logs/*
+
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+!data/checkpoints/.gitkeep
+!logs/.gitkeep
+
+# فایل‌های سیستم‌عامل
+.DS_Store
+Thumbs.db

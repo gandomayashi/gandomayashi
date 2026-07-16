@@ -1,0 +1,107 @@
+# ============================================================================
+# فایل تنظیمات اصلی سامانه پژوهشی انتقال پایتخت ایران
+# کلیدهای محرمانه (API Key) اینجا نوشته نمی‌شوند و باید در فایل .env قرار گیرند.
+# ============================================================================
+
+# --- موتور جستجو ------------------------------------------------------------
+# مقادیر مجاز: google_cse | serpapi | bing | url_list
+search:
+  engine: google_cse
+  results_per_query: 20
+  max_results_total: 500
+  # اگر engine روی url_list تنظیم شود، از این فایل به‌جای جستجوی آنلاین استفاده می‌شود
+  url_list_file: data/raw/manual_urls.csv
+  # بازه انتشار مطالب (خالی = بدون محدودیت). می‌تواند شمسی یا میلادی باشد.
+  date_range:
+    start_year: null
+    end_year: null
+    calendar: jalali   # jalali | gregorian
+
+# --- عبارت‌های جستجو ---------------------------------------------------------
+queries:
+  file: queries.txt
+
+# --- فیلتر منابع مجاز/نامعتبر ------------------------------------------------
+sources:
+  # اگر خالی باشد، همه دامنه‌ها مجازند مگر آن‌هایی که در blocked_domains آمده‌اند
+  allowed_domains:
+    - irna.ir
+    - isna.ir
+    - mehrnews.com
+    - tasnimnews.com
+    - ilna.ir
+    - khabaronline.ir
+    - donya-e-eqtesad.com
+    - hamshahrionline.ir
+    - sharghdaily.com
+    - etemadonline.com
+    - majlis.ir
+    - rc.majlis.ir
+    - president.ir
+    - irna.ir
+    - isna.ir
+    - .ac.ir
+    - .ir
+  blocked_domains:
+    - aparat.com
+    - instagram.com
+    - telegram.org
+    - digikala.com
+    - torob.com
+    - pinterest.com
+  blocked_url_patterns:
+    - "/tag/"
+    - "/tags/"
+    - "/shop/"
+    - "/product/"
+    - "/ads/"
+    - "/advertise"
+
+# --- تنظیمات دریافت صفحات (Scraper) -----------------------------------------
+scraper:
+  request_delay_min_seconds: 1.5
+  request_delay_max_seconds: 4.0
+  timeout_seconds: 20
+  retry_count: 3
+  retry_backoff_base_seconds: 2.0
+  concurrency: 4
+  max_pages: 500
+  max_results_per_query: 30
+  user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) CapitalRelocationResearchBot/1.0 (+research use)"
+  respect_robots_txt: true
+  use_playwright_fallback: false
+  playwright_timeout_ms: 15000
+
+# --- استخراج متن مقاله --------------------------------------------------------
+extraction_engine:
+  primary: trafilatura
+  fallbacks:
+    - readability
+    - newspaper3k
+    - beautifulsoup
+
+# --- آستانه‌های اطمینان برای بازبینی انسانی -----------------------------------
+confidence_thresholds:
+  person_confidence: 0.55
+  expertise_confidence: 0.5
+  viewpoint_confidence: 0.5
+  quote_attribution_confidence: 0.55
+
+# --- خروجی --------------------------------------------------------------------
+output:
+  excel_file_name: iran_capital_relocation_viewpoints.xlsx
+  output_dir: data/processed
+
+# --- چک‌پوینت و اجرای آزمایشی ---------------------------------------------------
+run:
+  checkpoint_dir: data/checkpoints
+  test_run_url_limit: 10
+  log_dir: logs
+  log_level: INFO
+
+# --- ماژول اختیاری مدل زبانی (LLM) ---------------------------------------------
+llm:
+  enabled: false
+  chunk_size_chars: 6000
+  max_requests_per_run: 200
+  cache_dir: data/checkpoints/llm_cache
