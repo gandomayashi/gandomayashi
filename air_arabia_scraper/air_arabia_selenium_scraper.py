@@ -33,6 +33,7 @@ from openpyxl.utils import get_column_letter
 from selenium import webdriver
 from selenium.common.exceptions import TimeoutException, WebDriverException
 from selenium.webdriver.chrome.options import Options
+from selenium.webdriver.chrome.service import Service
 from selenium.webdriver.common.by import By
 from selenium.webdriver.remote.webelement import WebElement
 from selenium.webdriver.support import expected_conditions as EC
@@ -59,6 +60,13 @@ PAGE_LOAD_TIMEOUT = 30
 ELEMENT_WAIT_TIMEOUT = 15
 MIN_DELAY_SECONDS = 2.0
 MAX_DELAY_SECONDS = 5.0
+
+# Manual override for environments where Selenium Manager can't download a
+# matching chromedriver (e.g. corporate proxy/firewall blocking
+# storage.googleapis.com, or a brand-new Chrome release Selenium Manager
+# doesn't know about yet). Set to an explicit chromedriver path, e.g.
+# r"C:\WebDrivers\chromedriver.exe", to bypass Selenium Manager entirely.
+CHROMEDRIVER_PATH: Optional[str] = os.environ.get("CHROMEDRIVER_PATH")
 
 USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
@@ -163,7 +171,14 @@ def setup_logging(log_file: str = LOG_FILE) -> None:
 # --------------------------------------------------------------------------- #
 
 def create_driver(headless: bool = HEADLESS) -> webdriver.Chrome:
-    """Create a Chrome WebDriver instance (resolved via Selenium Manager)."""
+    """Create a Chrome WebDriver instance.
+
+    Uses Selenium Manager to resolve a matching chromedriver automatically.
+    If CHROMEDRIVER_PATH (or the CHROMEDRIVER_PATH environment variable) is
+    set, that driver binary is used directly instead, bypassing Selenium
+    Manager entirely (useful when it can't reach storage.googleapis.com or
+    doesn't yet recognize a brand-new Chrome release).
+    """
     options = Options()
     if headless:
         options.add_argument("--headless=new")
@@ -173,7 +188,12 @@ def create_driver(headless: bool = HEADLESS) -> webdriver.Chrome:
     options.add_argument(f"user-agent={USER_AGENT}")
     options.add_argument("--lang=en-US")
 
-    driver = webdriver.Chrome(options=options)
+    if CHROMEDRIVER_PATH:
+        service = Service(executable_path=CHROMEDRIVER_PATH)
+        driver = webdriver.Chrome(service=service, options=options)
+    else:
+        driver = webdriver.Chrome(options=options)
+
     driver.set_page_load_timeout(PAGE_LOAD_TIMEOUT)
     return driver
 
