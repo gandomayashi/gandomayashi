@@ -3,9 +3,11 @@
 Extracts customer reviews using requests + BeautifulSoup, paginates over a
 configurable page range and saves the results to an Excel workbook with a
 'Reviews' sheet and a 'Scraping_Log' sheet. Every review element is located
-with the generic selector ``article[id^="anchor"]`` and every field inside a
-review is located with a selector/XPath that is relative to that element, so
-the script never depends on a specific anchor id (e.g. ``anchor950510``) or a
+with the generic selector ``div[id^="anchor"]`` (on the live site the unique
+per-review anchor id is set on the review's inner `<div class="body">`, not
+on the surrounding `<article>` tag) and every field inside a review is
+located with a selector/XPath that is relative to that element, so the
+script never depends on a specific anchor id (e.g. ``anchor950510``) or a
 fixed table row index.
 """
 
@@ -289,7 +291,7 @@ def generate_review_id(
 
 
 def parse_review(review_element: Tag, page_number: int, page_url: str) -> Optional[Dict[str, Any]]:
-    """Parse a single `article[id^="anchor"]` element into an output row.
+    """Parse a single `div[id^="anchor"]` review element into an output row.
 
     Returns None (and logs the error) instead of raising, so that a single
     malformed review never aborts the whole scrape.
@@ -361,7 +363,7 @@ def scrape_page(session: requests.Session, page_number: int) -> Tuple[List[Dict[
 
     log_record["http_status"] = response.status_code
     soup = BeautifulSoup(response.text, "html.parser")
-    review_elements = soup.select('article[id^="anchor"]')
+    review_elements = soup.select('div[id^="anchor"]')
     log_record["reviews_found"] = len(review_elements)
 
     if not review_elements:

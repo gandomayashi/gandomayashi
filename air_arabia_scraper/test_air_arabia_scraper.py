@@ -15,7 +15,7 @@ from air_arabia_scraper import (
 )
 
 SAMPLE_HTML = """
-<article id="anchor950510">
+<div id="anchor950510">
     <h2 class="text_header">Good value for money</h2>
 
     <div class="text_content" itemprop="reviewBody">
@@ -90,14 +90,14 @@ SAMPLE_HTML = """
             </td>
         </tr>
     </table>
-</article>
+</div>
 """
 
 
 def _get_review_element():
-    """Parse SAMPLE_HTML and return the article[id^='anchor'] element."""
+    """Parse SAMPLE_HTML and return the div[id^='anchor'] review element."""
     soup = BeautifulSoup(SAMPLE_HTML, "html.parser")
-    return soup.select_one('article[id^="anchor"]')
+    return soup.select_one('div[id^="anchor"]')
 
 
 def test_extract_description():

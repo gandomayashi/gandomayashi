@@ -3,9 +3,11 @@
 Functionally equivalent to air_arabia_scraper.py (same output file, same
 columns, same page range) but drives a real browser with Selenium 4 instead
 of requests/BeautifulSoup. Review elements are located with the generic XPath
-``//article[starts-with(@id, 'anchor')]`` and every field inside a review is
-located with an XPath relative to that element (leading ``.//``), so the
-script never depends on a fixed anchor id or a fixed table row index.
+``//div[starts-with(@id, 'anchor')]`` (on the live site the unique per-review
+anchor id is set on the review's inner `<div class="body">`, not on the
+surrounding `<article>` tag) and every field inside a review is located with
+an XPath relative to that element (leading ``.//``), so the script never
+depends on a fixed anchor id or a fixed table row index.
 
 Note: unlike the requests version, Selenium has no direct access to HTTP
 status codes, so 404 detection relies on the absence of review articles
@@ -63,7 +65,7 @@ USER_AGENT = (
     "(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
 )
 
-REVIEW_ARTICLE_XPATH = "//article[starts-with(@id, 'anchor')]"
+REVIEW_ARTICLE_XPATH = "//div[starts-with(@id, 'anchor')]"
 HEADER_XPATH = ".//h2[contains(@class, 'text_header')]"
 COMMENT_XPATH = ".//div[contains(@class, 'text_content') and @itemprop='reviewBody']"
 TABLE_ROWS_XPATH = ".//table//tr"
@@ -179,7 +181,7 @@ def create_driver(headless: bool = HEADLESS) -> webdriver.Chrome:
 def load_page(driver: webdriver.Chrome, url: str) -> bool:
     """Navigate to a page and wait for review articles (or timeout) to appear.
 
-    Returns True if at least one `anchor*` article was found, False otherwise
+    Returns True if at least one `anchor*` review element was found, False otherwise
     (used as the "page is empty / not found" signal, since Selenium does not
     expose the HTTP status code directly).
     """
