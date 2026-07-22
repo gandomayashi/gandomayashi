@@ -1,13 +1,18 @@
-"""Air Arabia review scraper for AirlineQuality (Skytrax) — Selenium 4 version.
+"""Airline review scraper for AirlineQuality (Skytrax) — Selenium 4 version.
 
-Functionally equivalent to air_arabia_scraper.py (same output file, same
-columns, same page range) but drives a real browser with Selenium 4 instead
-of requests/BeautifulSoup. Review elements are located with the generic XPath
+Functionally equivalent to air_arabia_scraper.py (same output columns, same
+page-range logic) but drives a real browser with Selenium 4 instead of
+requests/BeautifulSoup. Review elements are located with the generic XPath
 ``//div[starts-with(@id, 'anchor')]`` (on the live site the unique per-review
 anchor id is set on the review's inner `<div class="body">`, not on the
 surrounding `<article>` tag) and every field inside a review is located with
 an XPath relative to that element (leading ``.//``), so the script never
 depends on a fixed anchor id or a fixed table row index.
+
+Defaults to Air Arabia, but any airline listed on airlinequality.com can be
+scraped by passing its URL slug, e.g.:
+
+    python air_arabia_selenium_scraper.py --airline emirates
 
 Note: unlike the requests version, Selenium has no direct access to HTTP
 status codes, so 404 detection relies on the absence of review articles
@@ -16,6 +21,7 @@ after the page-load wait (see load_page()).
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import html
 import logging
@@ -43,6 +49,8 @@ from selenium.webdriver.support.ui import WebDriverWait
 # Configuration (kept in sync with air_arabia_scraper.py)
 # --------------------------------------------------------------------------- #
 
+# Default airline; override at runtime with --airline <slug> (see build_base_url()).
+AIRLINE_SLUG = "air-arabia"
 BASE_URL = "https://www.airlinequality.com/airline-reviews/air-arabia/page/{page_number}/"
 
 START_PAGE = 1
@@ -332,13 +340,28 @@ def parse_review(review_element: WebElement, page_number: int, page_url: str) ->
 # Page-level scraping
 # --------------------------------------------------------------------------- #
 
-def scrape_page(driver: webdriver.Chrome, page_number: int) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
+def build_base_url(airline_slug: str) -> str:
+    """Build the paginated review URL template for a given airline slug.
+
+    The slug is the airline's identifier in the AirlineQuality URL, e.g.
+    'air-arabia' for https://www.airlinequality.com/airline-reviews/air-arabia
+    or 'emirates' for https://www.airlinequality.com/airline-reviews/emirates.
+    """
+    slug = airline_slug.strip().strip("/").lower()
+    return f"https://www.airlinequality.com/airline-reviews/{slug}/page/{{page_number}}/"
+
+
+def scrape_page(
+    driver: webdriver.Chrome,
+    page_number: int,
+    base_url_template: str = BASE_URL,
+) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
     """Load a single page and parse all reviews on it.
 
     Returns (reviews, log_record). log_record["status"] is one of:
     "ok", "empty", "error".
     """
-    page_url = BASE_URL.format(page_number=page_number)
+    page_url = base_url_template.format(page_number=page_number)
     log_record: Dict[str, Any] = {
         "page_number": page_number,
         "page_url": page_url,
@@ -461,27 +484,52 @@ def format_excel(filepath: str) -> None:
 # Orchestration
 # --------------------------------------------------------------------------- #
 
+def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
+    """Parse CLI arguments for airline slug, page range and output paths."""
+    parser = argparse.ArgumentParser(description="Scrape airline reviews from AirlineQuality (Skytrax) via Selenium.")
+    parser.add_argument(
+        "--airline",
+        default=AIRLINE_SLUG,
+        help=(
+            "Airline slug as it appears in the AirlineQuality URL, e.g. "
+            "'air-arabia', 'emirates', 'qatar-airways' (default: %(default)s)."
+        ),
+    )
+    parser.add_argument("--start-page", type=int, default=START_PAGE, help="First page to scrape (default: %(default)s).")
+    parser.add_argument("--end-page", type=int, default=END_PAGE, help="Last page to scrape (default: %(default)s).")
+    parser.add_argument("--output", default=None, help="Output .xlsx path (default: '<airline>_reviews.xlsx').")
+    parser.add_argument("--log-file", default=None, help="Log file path (default: '<airline>_selenium_scraper.log').")
+    return parser.parse_args(argv)
+
+
 def main() -> None:
-    """Scrape Air Arabia reviews from START_PAGE to END_PAGE using Selenium."""
-    setup_logging()
-    logger.info("Starting Air Arabia Selenium review scraper (pages %s-%s)", START_PAGE, END_PAGE)
+    """Scrape an airline's reviews from --start-page to --end-page using Selenium."""
+    args = parse_args()
+    airline_slug = args.airline.strip().strip("/").lower()
+    slug_key = airline_slug.replace("-", "_")
+    output_file = args.output or f"{slug_key}_reviews.xlsx"
+    log_file = args.log_file or f"{slug_key}_selenium_scraper.log"
+    base_url_template = build_base_url(airline_slug)
+
+    setup_logging(log_file)
+    logger.info("Starting %s Selenium review scraper (pages %s-%s)", airline_slug, args.start_page, args.end_page)
 
     all_reviews: List[Dict[str, Any]] = []
     seen_ids: Set[str] = set()
 
-    if RESUME_FROM_EXISTING_FILE and os.path.exists(OUTPUT_FILE):
-        existing_reviews, existing_ids = load_existing_reviews(OUTPUT_FILE)
+    if RESUME_FROM_EXISTING_FILE and os.path.exists(output_file):
+        existing_reviews, existing_ids = load_existing_reviews(output_file)
         all_reviews.extend(existing_reviews)
         seen_ids.update(existing_ids)
-        logger.info("Resuming: %s existing reviews loaded from %s", len(existing_ids), OUTPUT_FILE)
+        logger.info("Resuming: %s existing reviews loaded from %s", len(existing_ids), output_file)
 
     log_records: List[Dict[str, Any]] = []
     driver = create_driver()
 
     try:
-        for page_number in range(START_PAGE, END_PAGE + 1):
-            logger.info("Starting page %s of %s", page_number, END_PAGE)
-            reviews, log_record = scrape_page(driver, page_number)
+        for page_number in range(args.start_page, args.end_page + 1):
+            logger.info("Starting page %s of %s", page_number, args.end_page)
+            reviews, log_record = scrape_page(driver, page_number, base_url_template)
             log_records.append(log_record)
 
             for review in reviews:
@@ -491,18 +539,18 @@ def main() -> None:
                     all_reviews.append(review)
 
             if SAVE_AFTER_EACH_PAGE:
-                save_to_excel(all_reviews, log_records, OUTPUT_FILE)
+                save_to_excel(all_reviews, log_records, output_file)
 
             if log_record["status"] == "empty" and STOP_ON_EMPTY_PAGE:
                 logger.warning("Page %s is empty. Stopping (STOP_ON_EMPTY_PAGE=True).", page_number)
                 break
 
-            if page_number < END_PAGE:
+            if page_number < args.end_page:
                 logger.info("Moving to page %s", page_number + 1)
                 time.sleep(random.uniform(MIN_DELAY_SECONDS, MAX_DELAY_SECONDS))
 
         if not SAVE_AFTER_EACH_PAGE:
-            save_to_excel(all_reviews, log_records, OUTPUT_FILE)
+            save_to_excel(all_reviews, log_records, output_file)
     finally:
         driver.quit()
 

@@ -1,6 +1,6 @@
 __pycache__/
 *.pyc
 .pytest_cache/
-air_arabia_reviews.xlsx
-air_arabia_scraper.log
-air_arabia_selenium_scraper.log
+*_reviews.xlsx
+*_scraper.log
+*_selenium_scraper.log
