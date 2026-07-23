@@ -1,0 +1,487 @@
+<title>تحلیل نظرات مسافران ۱۲ ایرلاین</title>
+<style>
+:root{
+  color-scheme: light;
+  --surface-1:#fcfcfb; --page:#f9f9f7; --text-primary:#0b0b0b; --text-secondary:#52514e;
+  --muted:#898781; --grid:#e1e0d9; --baseline:#c3c2b7; --border:rgba(11,11,11,0.10);
+  --card-shadow: 0 1px 2px rgba(11,11,11,0.06);
+  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100; --s5:#e87ba4; --s6:#008300; --s7:#4a3aa7; --s8:#e34948;
+  --good:#0ca30c; --warning:#fab219; --serious:#ec835a; --critical:#d03b3b;
+}
+@media (prefers-color-scheme: dark){
+  :root:where(:not([data-theme="light"])){
+    color-scheme: dark;
+    --surface-1:#1a1a19; --page:#0d0d0d; --text-primary:#ffffff; --text-secondary:#c3c2b7;
+    --muted:#898781; --grid:#2c2c2a; --baseline:#383835; --border:rgba(255,255,255,0.10);
+    --card-shadow: 0 1px 3px rgba(0,0,0,0.4);
+    --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --s6:#008300; --s7:#9085e9; --s8:#e66767;
+    --good:#0ca30c; --warning:#fab219; --serious:#ec835a; --critical:#d03b3b;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --surface-1:#1a1a19; --page:#0d0d0d; --text-primary:#ffffff; --text-secondary:#c3c2b7;
+  --muted:#898781; --grid:#2c2c2a; --baseline:#383835; --border:rgba(255,255,255,0.10);
+  --card-shadow: 0 1px 3px rgba(0,0,0,0.4);
+  --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500; --s5:#d55181; --s6:#008300; --s7:#9085e9; --s8:#e66767;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0; background:var(--page); color:var(--text-primary);
+  font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+  direction: rtl; text-align:right;
+}
+.wrap{max-width:1180px; margin:0 auto; padding:20px 16px 60px;}
+header.top{padding:22px 4px 8px;}
+header.top h1{font-size:22px; margin:0 0 4px; font-weight:700;}
+header.top p{margin:0; color:var(--text-secondary); font-size:13.5px;}
+nav.tabs{
+  display:flex; gap:4px; flex-wrap:wrap; margin:18px 0 20px; padding:4px;
+  background:var(--surface-1); border:1px solid var(--border); border-radius:12px;
+  position:sticky; top:8px; z-index:20; box-shadow:var(--card-shadow);
+}
+nav.tabs button{
+  appearance:none; border:none; background:transparent; color:var(--text-secondary);
+  font: inherit; font-size:13px; font-weight:600; padding:9px 14px; border-radius:9px; cursor:pointer;
+  transition: background .15s, color .15s;
+}
+nav.tabs button:hover{ background: color-mix(in srgb, var(--s1) 8%, transparent); }
+nav.tabs button.active{ background:var(--s1); color:#fff; }
+section.tab{ display:none; }
+section.tab.active{ display:block; animation: fadeIn .25s ease; }
+@keyframes fadeIn{ from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:none;} }
+
+.grid{ display:grid; gap:14px; }
+.grid.cols-2{ grid-template-columns: 1fr 1fr; }
+.grid.cols-3{ grid-template-columns: repeat(3,1fr); }
+.grid.cols-4{ grid-template-columns: repeat(4,1fr); }
+@media (max-width: 900px){ .grid.cols-2,.grid.cols-3,.grid.cols-4{ grid-template-columns: 1fr 1fr; } }
+@media (max-width: 620px){ .grid.cols-2,.grid.cols-3,.grid.cols-4{ grid-template-columns: 1fr; } }
+
+.card{
+  background:var(--surface-1); border:1px solid var(--border); border-radius:14px;
+  padding:16px 18px 18px; box-shadow:var(--card-shadow);
+}
+.card h3{ margin:0 0 2px; font-size:14.5px; font-weight:700; }
+.card .sub{ margin:0 0 12px; font-size:12px; color:var(--text-secondary); }
+.card.span-2{ grid-column: span 2; }
+@media (max-width:900px){ .card.span-2{ grid-column: span 2; } }
+@media (max-width:620px){ .card.span-2{ grid-column: span 1; } }
+
+.stat-tile .value{ font-size:30px; font-weight:700; line-height:1.1; }
+.stat-tile .label{ font-size:12.5px; color:var(--text-secondary); margin-top:4px; }
+
+.legend{ display:flex; flex-wrap:wrap; gap:10px 16px; margin:0 0 10px; font-size:12px; color:var(--text-secondary); direction:ltr; justify-content:flex-end; }
+.legend .item{ display:flex; align-items:center; gap:6px; cursor:pointer; user-select:none; }
+.legend .item.off{ opacity:.35; }
+.legend .swatch{ width:11px; height:11px; border-radius:3px; flex:none; }
+.legend .line-key{ width:14px; height:2px; border-radius:2px; flex:none; }
+
+.tooltip{
+  position:fixed; pointer-events:none; z-index:9999; background:var(--surface-1);
+  border:1px solid var(--border); border-radius:8px; padding:8px 10px; font-size:12px;
+  box-shadow:0 4px 16px rgba(0,0,0,.18); max-width:260px; opacity:0; transition:opacity .1s;
+}
+.tooltip.show{ opacity:1; }
+.tooltip .t-title{ font-weight:700; margin-bottom:4px; color:var(--text-primary); }
+.tooltip .t-row{ display:flex; align-items:center; gap:6px; margin:2px 0; }
+.tooltip .t-row .k{ width:10px; height:2px; border-radius:2px; flex:none; }
+.tooltip .t-row .v{ font-weight:700; color:var(--text-primary); }
+.tooltip .t-row .n{ color:var(--text-secondary); }
+
+svg.chart{ direction: ltr; }
+svg.chart text{ font-family: inherit; fill: var(--muted); font-size:10.5px; direction: ltr; unicode-bidi: plaintext; }
+svg.chart .grid-line{ stroke:var(--grid); stroke-width:1; }
+svg.chart .baseline{ stroke:var(--baseline); stroke-width:1; }
+svg.chart .bar{ cursor:pointer; }
+svg.chart .bar:hover{ filter:brightness(1.08); }
+svg.chart .value-label{ font-size:10.5px; fill:var(--text-secondary); font-weight:600; }
+svg.chart .cat-label{ fill:var(--text-secondary); font-size:11px; }
+
+.controls{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+.chip{
+  border:1px solid var(--border); background:transparent; color:var(--text-secondary);
+  border-radius:999px; padding:5px 12px; font-size:12px; font-weight:600; cursor:pointer;
+}
+.chip.active{ background:var(--s1); color:#fff; border-color:var(--s1); }
+select.dim-select{
+  border:1px solid var(--border); background:var(--surface-1); color:var(--text-primary);
+  border-radius:8px; padding:6px 10px; font-size:12.5px; font-family:inherit;
+}
+
+table.data-table{ width:100%; border-collapse:collapse; font-size:12.5px; }
+table.data-table th, table.data-table td{
+  padding:8px 10px; text-align:left; border-bottom:1px solid var(--grid);
+  font-variant-numeric: tabular-nums;
+}
+table.data-table th{ color:var(--text-secondary); font-weight:600; cursor:pointer; white-space:nowrap; }
+table.data-table th:hover{ color:var(--text-primary); }
+table.data-table tbody tr:hover{ background: color-mix(in srgb, var(--s1) 6%, transparent); }
+table.data-table td.rank{ color:var(--muted); }
+
+.wc-grid{ display:grid; grid-template-columns: repeat(3,1fr); gap:12px; }
+@media (max-width:900px){ .wc-grid{ grid-template-columns: repeat(2,1fr); } }
+@media (max-width:600px){ .wc-grid{ grid-template-columns: 1fr; } }
+.wc-card{ background:var(--surface-1); border:1px solid var(--border); border-radius:12px; padding:10px 12px 12px; }
+.wc-card h4{ margin:0 0 6px; font-size:12.5px; font-weight:700; }
+.wc-card img{ width:100%; height:auto; display:block; border-radius:6px; }
+.wc-card .cnt{ font-size:11px; color:var(--text-secondary); margin-top:4px; }
+
+.footer-note{ margin-top:28px; font-size:11.5px; color:var(--muted); text-align:center; }
+.rank-badge{
+  display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px;
+  border-radius:6px; background:var(--grid); color:var(--text-secondary); font-size:11px; font-weight:700; margin-left:6px;
+}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <h1>تحلیل نظرات مسافران ۱۲ ایرلاین (Skytrax)</h1>
+    <p id="header-sub">در حال بارگذاری داده...</p>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button data-tab="overview" class="active">نمای کلی</button>
+    <button data-tab="words">تحلیل متن نظرات</button>
+    <button data-tab="ratings">شاخص‌های امتیازی</button>
+    <button data-tab="segments">نوع مسافر و کلاس پرواز</button>
+    <button data-tab="trends">روند زمانی</button>
+    <button data-tab="compare">جدول مقایسه</button>
+  </nav>
+
+  <section class="tab active" id="tab-overview"></section>
+  <section class="tab" id="tab-words"></section>
+  <section class="tab" id="tab-ratings"></section>
+  <section class="tab" id="tab-segments"></section>
+  <section class="tab" id="tab-trends"></section>
+  <section class="tab" id="tab-compare"></section>
+
+  <p class="footer-note">داده از نظرات Skytrax Airline Quality برای ۱۲ ایرلاین استخراج شده است. نمودارها به‌صورت زنده از داده تولید می‌شوند.</p>
+</div>
+
+<div class="tooltip" id="tooltip"></div>
+
+<script id="data-b64" type="application/octet-stream">__DATA_B64__</script>
+<script>
+const DATA = JSON.parse(decodeURIComponent(escape(atob(document.getElementById('data-b64').textContent.trim()))));
+
+const PALETTE = ['--s1','--s2','--s3','--s4','--s5','--s6','--s7','--s8'];
+function cssVar(name){ return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+function seriesColor(i){ return cssVar(PALETTE[i % PALETTE.length]); }
+
+const RATING_COLS = ['seat_comfort','cabin_staff_service','food_and_beverages','inflight_entertainment','ground_service','wifi_and_connectivity','value_for_money'];
+const RATING_LABELS = {
+  seat_comfort:'راحتی صندلی', cabin_staff_service:'خدمه پرواز', food_and_beverages:'غذا و نوشیدنی',
+  inflight_entertainment:'سرگرمی پروازی', ground_service:'خدمات زمینی', wifi_and_connectivity:'وای‌فای و اتصال',
+  value_for_money:'ارزش پول', overall_score:'میانگین کلی'
+};
+
+function fmt(n, d=2){ if(n===null||n===undefined||isNaN(n)) return '—'; return Number(n).toFixed(d); }
+function fmtInt(n){ return Number(n).toLocaleString('en-US'); }
+
+const tooltipEl = document.getElementById('tooltip');
+function showTooltip(x, y, html){
+  tooltipEl.innerHTML = '';
+  tooltipEl.appendChild(html);
+  tooltipEl.classList.add('show');
+  const pad = 14;
+  let left = x + pad, top = y + pad;
+  const rect = tooltipEl.getBoundingClientRect();
+  if(left + rect.width > window.innerWidth - 8) left = x - rect.width - pad;
+  if(top + rect.height > window.innerHeight - 8) top = y - rect.height - pad;
+  tooltipEl.style.left = left + 'px';
+  tooltipEl.style.top = top + 'px';
+}
+function hideTooltip(){ tooltipEl.classList.remove('show'); }
+
+function svgEl(tag, attrs){
+  const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for(const k in attrs) el.setAttribute(k, attrs[k]);
+  return el;
+}
+function niceMax(v){
+  if(v<=0) return 1;
+  const mag = Math.pow(10, Math.floor(Math.log10(v)));
+  const norm = v/mag;
+  let step;
+  if(norm<=1) step=1; else if(norm<=2) step=2; else if(norm<=5) step=5; else step=10;
+  return step*mag;
+}
+
+/* ---------- Horizontal bar chart (single series) ---------- */
+function renderHBarChart(container, items, opts={}){
+  container.innerHTML='';
+  const w = container.clientWidth || 520;
+  const barH = 20, gap = 8, leftLabelW = opts.leftLabelW || 130, rightPad = 46, topPad=6;
+  const h = items.length*(barH+gap) - gap + topPad*2;
+  const svg = svgEl('svg', {class:'chart', width:'100%', height:h, viewBox:`0 0 ${w} ${h}`, preserveAspectRatio:'none'});
+  const maxV = niceMax(Math.max(...items.map(d=>d.value), 1));
+  const plotW = w - leftLabelW - rightPad;
+  const color = opts.color || seriesColor(0);
+  items.forEach((d,i)=>{
+    const y = topPad + i*(barH+gap);
+    const bw = Math.max(2, (d.value/maxV)*plotW);
+    svg.appendChild(svgEl('text',{x:leftLabelW-8, y:y+barH*0.68, 'text-anchor':'end', class:'cat-label'})).textContent=d.label;
+    const rect = svgEl('rect',{x:leftLabelW, y:y, width:bw, height:barH, rx:4, ry:4, fill:color, class:'bar'});
+    svg.appendChild(rect);
+    const lbl = svgEl('text',{x:leftLabelW+bw+6, y:y+barH*0.68, class:'value-label'});
+    lbl.textContent = opts.fmtValue ? opts.fmtValue(d.value) : fmtInt(d.value);
+    svg.appendChild(lbl);
+    const hit = svgEl('rect',{x:leftLabelW, y:y-2, width:plotW, height:barH+4, fill:'transparent'});
+    hit.addEventListener('pointermove', e=>{
+      const t = document.createElement('div');
+      const title = document.createElement('div'); title.className='t-title'; title.textContent=d.label; t.appendChild(title);
+      const row = document.createElement('div'); row.className='t-row';
+      const v = document.createElement('span'); v.className='v'; v.textContent = opts.fmtValue? opts.fmtValue(d.value): fmtInt(d.value);
+      row.appendChild(v); t.appendChild(row);
+      showTooltip(e.clientX, e.clientY, t);
+    });
+    hit.addEventListener('pointerleave', hideTooltip);
+    svg.appendChild(hit);
+  });
+  container.appendChild(svg);
+}
+
+/* ---------- Vertical grouped bar chart (multi series) ---------- */
+function renderGroupedBar(container, categories, series, opts={}){
+  container.innerHTML='';
+  const w = container.clientWidth || 700;
+  const legendH = series.length>1 ? 28: 0;
+  const h = (opts.height||300);
+  const padL=38, padR=10, padT=14+legendH, padB=34;
+  const plotW = w-padL-padR, plotH = h-padT-padB;
+  const maxV = opts.maxV || niceMax(Math.max(...series.flatMap(s=>s.values), 1));
+  const svg = svgEl('svg',{class:'chart', width:'100%', height:h, viewBox:`0 0 ${w} ${h}`, preserveAspectRatio:'none'});
+
+  if(series.length>1){
+    const legend = document.createElement('div'); legend.className='legend'; legend.style.marginBottom='2px';
+    series.forEach(s=>{
+      const item=document.createElement('span'); item.className='item';
+      const sw=document.createElement('span'); sw.className='swatch'; sw.style.background=s.color;
+      const lb=document.createElement('span'); lb.textContent=s.name;
+      item.appendChild(sw); item.appendChild(lb); legend.appendChild(item);
+    });
+    container.appendChild(legend);
+  }
+
+  const nTicks=4;
+  for(let i=0;i<=nTicks;i++){
+    const val = maxV*i/nTicks;
+    const y = padT+plotH-(val/maxV)*plotH;
+    svg.appendChild(svgEl('line',{x1:padL,x2:w-padR,y1:y,y2:y,class:'grid-line'}));
+    const t=svgEl('text',{x:padL-6,y:y+3,'text-anchor':'end'}); t.textContent=fmt(val, opts.decimals??1); svg.appendChild(t);
+  }
+  svg.appendChild(svgEl('line',{x1:padL,x2:w-padR,y1:padT+plotH,y2:padT+plotH,class:'baseline'}));
+
+  const groupW = plotW/categories.length;
+  const barGap = 3;
+  const barW = Math.min(22, (groupW-8)/series.length - barGap);
+
+  categories.forEach((cat,ci)=>{
+    const groupX = padL + ci*groupW;
+    series.forEach((s,si)=>{
+      const val = s.values[ci];
+      if(val===null||val===undefined||isNaN(val)) return;
+      const bh = (val/maxV)*plotH;
+      const x = groupX + (groupW - series.length*(barW+barGap))/2 + si*(barW+barGap);
+      const y = padT+plotH-bh;
+      const rect = svgEl('rect',{x, y, width:barW, height:Math.max(1,bh), rx:3, ry:3, fill:s.color, class:'bar'});
+      svg.appendChild(rect);
+      const hit = svgEl('rect',{x:x-1,y:padT,width:barW+2,height:plotH,fill:'transparent'});
+      hit.addEventListener('pointermove', e=>{
+        const t=document.createElement('div');
+        const title=document.createElement('div'); title.className='t-title'; title.textContent=cat; t.appendChild(title);
+        const row=document.createElement('div'); row.className='t-row';
+        const k=document.createElement('span'); k.className='k'; k.style.background=s.color;
+        const n=document.createElement('span'); n.className='n'; n.textContent=s.name+': ';
+        const v=document.createElement('span'); v.className='v'; v.textContent=fmt(val, opts.decimals??2);
+        row.appendChild(k); row.appendChild(n); row.appendChild(v); t.appendChild(row);
+        showTooltip(e.clientX, e.clientY, t);
+      });
+      hit.addEventListener('pointerleave', hideTooltip);
+      svg.appendChild(hit);
+    });
+    const lbl = svgEl('text',{x:groupX+groupW/2, y:padT+plotH+18, 'text-anchor':'middle', class:'cat-label'});
+    lbl.textContent = cat;
+    svg.appendChild(lbl);
+  });
+
+  container.appendChild(svg);
+}
+
+/* ---------- Line chart (multi series over time) ---------- */
+function renderLineChart(container, xLabels, series, opts={}){
+  container.innerHTML='';
+  const w = container.clientWidth || 900;
+  const legendH = series.length>1 ? 28 : 0;
+  const h = opts.height||300;
+  const padL=42, padR=14, padT=14+legendH, padB=30;
+  const plotW=w-padL-padR, plotH=h-padT-padB;
+  const allVals = series.flatMap(s=>s.values).filter(v=>v!==null && v!==undefined && !isNaN(v));
+  let minV = opts.minV!==undefined? opts.minV : Math.min(...allVals);
+  let maxV = opts.maxV!==undefined? opts.maxV : niceMax(Math.max(...allVals,1));
+  if(opts.minV===undefined) minV = Math.min(minV, 0);
+  const svg = svgEl('svg',{class:'chart', width:'100%', height:h, viewBox:`0 0 ${w} ${h}`, preserveAspectRatio:'none'});
+
+  if(series.length>1){
+    const legend=document.createElement('div'); legend.className='legend';
+    series.forEach(s=>{
+      const item=document.createElement('span'); item.className='item';
+      const sw=document.createElement('span'); sw.className='line-key'; sw.style.background=s.color;
+      const lb=document.createElement('span'); lb.textContent=s.name;
+      item.appendChild(sw); item.appendChild(lb); legend.appendChild(item);
+    });
+    container.appendChild(legend);
+  }
+
+  const nTicks=4;
+  for(let i=0;i<=nTicks;i++){
+    const val = minV + (maxV-minV)*i/nTicks;
+    const y = padT+plotH-((val-minV)/(maxV-minV))*plotH;
+    svg.appendChild(svgEl('line',{x1:padL,x2:w-padR,y1:y,y2:y,class:'grid-line'}));
+    const t=svgEl('text',{x:padL-6,y:y+3,'text-anchor':'end'}); t.textContent=fmt(val, opts.decimals??1); svg.appendChild(t);
+  }
+  svg.appendChild(svgEl('line',{x1:padL,x2:w-padR,y1:padT+plotH,y2:padT+plotH,class:'baseline'}));
+
+  const n = xLabels.length;
+  const xPos = i => padL + (n<=1? plotW/2 : (i/(n-1))*plotW);
+  const yPos = v => padT+plotH-((v-minV)/(maxV-minV))*plotH;
+
+  const xTickEvery = Math.max(1, Math.ceil(n/8));
+  for(let i=0;i<n;i+=xTickEvery){
+    const t=svgEl('text',{x:xPos(i), y:padT+plotH+18, 'text-anchor':'middle', class:'cat-label'});
+    t.textContent = xLabels[i];
+    svg.appendChild(t);
+  }
+
+  series.forEach(s=>{
+    let d='';
+    s.values.forEach((v,i)=>{
+      if(v===null||v===undefined||isNaN(v)) return;
+      const cmd = d===''? 'M':'L';
+      d += `${cmd}${xPos(i).toFixed(1)},${yPos(v).toFixed(1)} `;
+    });
+    svg.appendChild(svgEl('path',{d, fill:'none', stroke:s.color, 'stroke-width':2, 'stroke-linejoin':'round','stroke-linecap':'round'}));
+  });
+
+  const crosshair = svgEl('line',{x1:0,x2:0,y1:padT,y2:padT+plotH, stroke:cssVar('--baseline'), 'stroke-width':1, opacity:0});
+  svg.appendChild(crosshair);
+  const dots = [];
+  series.forEach(s=>{
+    const g = svgEl('g',{});
+    s.values.forEach((v,i)=>{
+      if(v===null||v===undefined||isNaN(v)) return;
+      const c = svgEl('circle',{cx:xPos(i), cy:yPos(v), r:3.5, fill:s.color, stroke:cssVar('--surface-1'),'stroke-width':2, opacity:0});
+      g.appendChild(c);
+      dots.push({i, s, v, el:c});
+    });
+    svg.appendChild(g);
+  });
+
+  const overlay = svgEl('rect',{x:padL,y:padT,width:plotW,height:plotH,fill:'transparent'});
+  overlay.addEventListener('pointermove', e=>{
+    const box = svg.getBoundingClientRect();
+    const scaleX = box.width/w;
+    const mx = (e.clientX-box.left)/scaleX;
+    let idx = Math.round(((mx-padL)/plotW)*(n-1));
+    idx = Math.max(0, Math.min(n-1, idx));
+    crosshair.setAttribute('x1', xPos(idx)); crosshair.setAttribute('x2', xPos(idx)); crosshair.setAttribute('opacity',1);
+    dots.forEach(dd=> dd.el.setAttribute('opacity', dd.i===idx?1:0));
+    const t=document.createElement('div');
+    const title=document.createElement('div'); title.className='t-title'; title.textContent=xLabels[idx]; t.appendChild(title);
+    series.forEach(s=>{
+      const v = s.values[idx];
+      if(v===null||v===undefined||isNaN(v)) return;
+      const row=document.createElement('div'); row.className='t-row';
+      const k=document.createElement('span'); k.className='k'; k.style.background=s.color;
+      const nEl=document.createElement('span'); nEl.className='n'; nEl.textContent=s.name+': ';
+      const vEl=document.createElement('span'); vEl.className='v'; vEl.textContent=fmt(v, opts.decimals??2);
+      row.appendChild(k); row.appendChild(nEl); row.appendChild(vEl); t.appendChild(row);
+    });
+    showTooltip(e.clientX, e.clientY, t);
+  });
+  overlay.addEventListener('pointerleave', ()=>{ crosshair.setAttribute('opacity',0); dots.forEach(dd=>dd.el.setAttribute('opacity',0)); hideTooltip(); });
+  svg.appendChild(overlay);
+
+  container.appendChild(svg);
+}
+
+/* ---------- 100% stacked horizontal bar (share) ---------- */
+function renderStackedShare(container, rows, segNames, opts={}){
+  container.innerHTML='';
+  const w = container.clientWidth||700;
+  const barH=22, gap=10, leftW=opts.leftW||130, topPad=6;
+  const legendH=30;
+  const h = rows.length*(barH+gap)-gap+topPad*2+legendH;
+  const svg = svgEl('svg',{class:'chart', width:'100%', height:h, viewBox:`0 0 ${w} ${h}`, preserveAspectRatio:'none'});
+
+  const legend=document.createElement('div'); legend.className='legend';
+  segNames.forEach((name,i)=>{
+    const item=document.createElement('span'); item.className='item';
+    const sw=document.createElement('span'); sw.className='swatch'; sw.style.background=seriesColor(i);
+    const lb=document.createElement('span'); lb.textContent=name;
+    item.appendChild(sw); item.appendChild(lb); legend.appendChild(item);
+  });
+  container.appendChild(legend);
+
+  const plotW = w-leftW-14;
+  rows.forEach((row,ri)=>{
+    const y = topPad+legendH*0 + ri*(barH+gap);
+    const total = segNames.reduce((a,name)=>a+(row.values[name]||0),0) || 1;
+    let x = leftW;
+    svg.appendChild(svgEl('text',{x:leftW-8,y:y+barH*0.68,'text-anchor':'end',class:'cat-label'})).textContent=row.label;
+    segNames.forEach((name,si)=>{
+      const val = row.values[name]||0;
+      const segW = (val/total)*plotW;
+      const rect = svgEl('rect',{x, y, width:Math.max(0,segW-2), height:barH, rx:3, ry:3, fill:seriesColor(si), class:'bar'});
+      svg.appendChild(rect);
+      const hit = svgEl('rect',{x, y, width:segW, height:barH, fill:'transparent'});
+      hit.addEventListener('pointermove', e=>{
+        const t=document.createElement('div');
+        const title=document.createElement('div'); title.className='t-title'; title.textContent=row.label; t.appendChild(title);
+        const rowEl=document.createElement('div'); rowEl.className='t-row';
+        const k=document.createElement('span'); k.className='k'; k.style.background=seriesColor(si);
+        const n=document.createElement('span'); n.className='n'; n.textContent=name+': ';
+        const v=document.createElement('span'); v.className='v'; v.textContent=fmtInt(val)+' ('+fmt(val/total*100,1)+'%)';
+        rowEl.appendChild(k); rowEl.appendChild(n); rowEl.appendChild(v); t.appendChild(rowEl);
+        showTooltip(e.clientX, e.clientY, t);
+      });
+      hit.addEventListener('pointerleave', hideTooltip);
+      svg.appendChild(hit);
+      x += segW;
+    });
+  });
+  container.appendChild(svg);
+}
+
+window.addEventListener('resize', ()=>{ clearTimeout(window.__rzt); window.__rzt=setTimeout(renderActiveTab, 200); });
+
+/* ================= BUILD PAGE ================= */
+document.getElementById('header-sub').textContent =
+  `${fmtInt(DATA.total_reviews)} نظر از ${DATA.airlines.length} ایرلاین · بازه زمانی پروازها: ${DATA.date_range[0]} تا ${DATA.date_range[1]}`;
+
+let activeTab='overview';
+const builtTabs = new Set();
+function renderActiveTab(){ buildTab(activeTab); }
+
+document.getElementById('tabs').addEventListener('click', e=>{
+  const btn = e.target.closest('button[data-tab]');
+  if(!btn) return;
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('section.tab').forEach(s=>s.classList.remove('active'));
+  activeTab = btn.dataset.tab;
+  document.getElementById('tab-'+activeTab).classList.add('active');
+  buildTab(activeTab);
+});
+
+function buildTab(name){
+  builtTabs.delete(name); // always rebuild on show/resize for correct widths
+  const fn = {overview: buildOverview, words: buildWords, ratings: buildRatings, segments: buildSegments, trends: buildTrends, compare: buildCompare}[name];
+  fn();
+}
+
+__PAGE_BUILDERS__
+
+buildTab('overview');
+</script>
