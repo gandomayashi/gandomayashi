@@ -16,6 +16,7 @@ scikit-learn>=1.4
 scipy>=1.11
 statsmodels>=0.14
 pingouin>=0.5
+pymannkendall>=1.4
 
 nltk>=3.8
 spacy>=3.7
