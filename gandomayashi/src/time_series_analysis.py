@@ -35,16 +35,24 @@ def build_rating_trend_table(df: pd.DataFrame, rating_column: str, date_column: 
     if grouped.empty:
         return grouped
 
-    def _add_rolling(group: pd.DataFrame) -> pd.DataFrame:
-        group = group.sort_values("period")
-        for window in (3, 6, 12):
-            group[f"rolling_avg_{window}"] = group["avg_rating"].rolling(window, min_periods=1).mean().round(3)
-        return group
-
+    # نکته: از groupby(...).apply(...) استفاده نمی‌شود چون در pandas>=2.2 ستون
+    # گروه‌بندی از دیتافریم ورودی apply حذف می‌شود (و include_groups=True در
+    # pandas 3 کاملاً حذف شده)؛ در عوض groupby(...).transform() که مستقل از
+    # این تغییر رفتار است استفاده می‌شود.
     if group_column:
-        grouped = grouped.groupby(group_column, group_keys=False).apply(_add_rolling)
+        grouped = grouped.sort_values([group_column, "period"]).reset_index(drop=True)
+        rolling_source = grouped.groupby(group_column)["avg_rating"]
     else:
-        grouped = _add_rolling(grouped)
+        grouped = grouped.sort_values("period").reset_index(drop=True)
+        rolling_source = grouped["avg_rating"]
+
+    for window in (3, 6, 12):
+        if group_column:
+            grouped[f"rolling_avg_{window}"] = rolling_source.transform(
+                lambda s, w=window: s.rolling(w, min_periods=1).mean()
+            ).round(3)
+        else:
+            grouped[f"rolling_avg_{window}"] = rolling_source.rolling(window, min_periods=1).mean().round(3)
 
     grouped["period"] = grouped["period"].astype(str)
     for col in ("avg_rating", "median_rating", "std"):

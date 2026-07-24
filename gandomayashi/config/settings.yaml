@@ -47,6 +47,18 @@ topic_modeling:
 visualization:
   dpi: 300
   image_format: "png"
+  save_svg: false
+  save_pdf: false
+  background_color: "white"
+  figure_width: 12
+  figure_height: 7
+  font_size: 11
+  title_font_size: 15
+  label_font_size: 11
+  legend_font_size: 10
+  airline_color_consistency: true
+  close_figures_after_save: true
+  low_sample_threshold: 10
 
 runtime:
   random_seed: 42
