@@ -1,0 +1,62 @@
+# Central configuration for the airline review analysis pipeline.
+# All paths are resolved relative to the project root unless absolute.
+
+paths:
+  input_folder: "D:/projects/skytrax/gandomayashi"
+  output_folder: "outputs"
+  data_folder: "data"
+  log_folder: "logs"
+
+columns:
+  comment: "comment"
+  date: "date_flown"
+  traveller_type: "type_of_traveller"
+
+ratings:
+  columns:
+    - "seat_comfort"
+    - "cabin_staff_service"
+    - "food_and_beverages"
+    - "inflight_entertainment"
+    - "ground_service"
+    - "wifi_and_connectivity"
+    - "value_for_money"
+  valid_min: 1
+  valid_max: 5
+
+text:
+  minimum_comment_length: 10
+  near_duplicate_threshold: 92
+  ngram_min: 1
+  ngram_max: 3
+  top_words_count: 30
+  top_bigrams_count: 20
+  top_trigrams_count: 20
+
+sentiment:
+  method: "vader"   # vader | transformer | hybrid
+  positive_threshold: 0.05
+  negative_threshold: -0.05
+  batch_size: 32
+  transformer_model: "distilbert-base-uncased-finetuned-sst-2-english"
+
+analysis:
+  minimum_reviews_per_airline: 10
+  minimum_reviews_per_period: 10
+  rolling_windows:
+    - 3
+    - 6
+    - 12
+
+visualization:
+  dpi: 300
+  image_format: "png"
+  background_color: "white"
+  figure_width: 12
+  figure_height: 7
+  close_figures_after_save: true
+  save_svg: false
+
+runtime:
+  random_seed: 42
+  log_level: "INFO"

@@ -1,0 +1,427 @@
+# Editable aspect lexicon used by src/aspect_matcher.py and src/aspect_sentiment.py.
+# Each top-level key is an aspect id. "rating_column" links an aspect to one of the
+# seven numeric rating columns when one exists (null otherwise).
+# Multi-word phrases are matched before single-word keywords.
+
+seat_comfort:
+  display_name: "Seat Comfort"
+  rating_column: "seat_comfort"
+  keywords:
+    - seat
+    - seats
+    - seating
+    - legroom
+    - leg room
+    - seat pitch
+    - recline
+    - headrest
+    - armrest
+    - aisle seat
+    - window seat
+    - middle seat
+    - lie-flat seat
+    - flat bed
+    - personal space
+  positive_terms:
+    - comfortable seat
+    - spacious seat
+    - extra legroom
+    - good legroom
+    - generous legroom
+    - plenty of legroom
+    - wide seat
+    - fully reclining
+    - good recline
+    - lie-flat seat
+    - well padded
+    - easy to sleep
+  negative_terms:
+    - uncomfortable seat
+    - cramped seat
+    - narrow seat
+    - hard seat
+    - broken seat
+    - dirty seat
+    - limited legroom
+    - poor legroom
+    - no legroom
+    - seat did not recline
+    - too small
+    - painful seat
+
+cabin_staff_service:
+  display_name: "Cabin Staff Service"
+  rating_column: "cabin_staff_service"
+  keywords:
+    - cabin crew
+    - crew
+    - flight attendant
+    - flight attendants
+    - cabin staff
+    - onboard staff
+    - inflight service
+    - onboard service
+  positive_terms:
+    - friendly crew
+    - polite staff
+    - helpful crew
+    - professional crew
+    - attentive staff
+    - courteous
+    - welcoming
+    - excellent service
+    - responsive staff
+    - caring staff
+  negative_terms:
+    - rude crew
+    - rude staff
+    - unhelpful crew
+    - unprofessional staff
+    - inattentive staff
+    - aggressive staff
+    - unfriendly staff
+    - ignored passengers
+    - no assistance
+    - slow service
+    - poor attitude
+
+food_and_beverages:
+  display_name: "Food and Beverages"
+  rating_column: "food_and_beverages"
+  keywords:
+    - food
+    - meal
+    - meals
+    - drink
+    - drinks
+    - beverage
+    - snack
+    - breakfast
+    - lunch
+    - dinner
+    - catering
+    - menu
+  positive_terms:
+    - delicious food
+    - tasty meal
+    - fresh food
+    - good food
+    - excellent food
+    - good selection
+    - generous portion
+    - hot meal
+    - well prepared
+  negative_terms:
+    - bad food
+    - poor food
+    - tasteless food
+    - bland food
+    - cold food
+    - stale food
+    - inedible food
+    - limited selection
+    - no food
+    - small portion
+    - unavailable meal
+
+inflight_entertainment:
+  display_name: "Inflight Entertainment"
+  rating_column: "inflight_entertainment"
+  keywords:
+    - inflight entertainment
+    - entertainment system
+    - entertainment
+    - screen
+    - movie
+    - movies
+    - music
+    - headphones
+    - touchscreen
+  positive_terms:
+    - good entertainment
+    - excellent entertainment
+    - wide selection
+    - many movies
+    - large screen
+    - modern system
+    - responsive screen
+    - easy to use
+  negative_terms:
+    - no entertainment
+    - no screen
+    - broken screen
+    - screen not working
+    - poor selection
+    - limited selection
+    - outdated system
+    - unresponsive screen
+    - faulty headphones
+
+ground_service:
+  display_name: "Ground Service"
+  rating_column: "ground_service"
+  keywords:
+    - ground staff
+    - airport staff
+    - check-in
+    - check in
+    - boarding
+    - boarding process
+    - gate staff
+    - queue
+    - transfer desk
+    - airport service
+  positive_terms:
+    - quick check-in
+    - smooth check-in
+    - easy check-in
+    - smooth boarding
+    - organized boarding
+    - helpful ground staff
+    - friendly ground staff
+    - short queue
+  negative_terms:
+    - long queue
+    - slow check-in
+    - chaotic boarding
+    - disorganized boarding
+    - rude ground staff
+    - unhelpful ground staff
+    - confusing process
+    - delayed boarding
+    - no information
+    - denied boarding
+
+wifi_and_connectivity:
+  display_name: "WiFi and Connectivity"
+  rating_column: "wifi_and_connectivity"
+  keywords:
+    - wifi
+    - wi-fi
+    - wireless internet
+    - internet
+    - onboard internet
+    - inflight internet
+    - connectivity
+    - connection
+  positive_terms:
+    - fast wifi
+    - reliable wifi
+    - stable connection
+    - good connection
+    - free wifi
+    - strong signal
+    - easy to connect
+    - internet worked
+  negative_terms:
+    - no wifi
+    - wifi not working
+    - internet not working
+    - slow wifi
+    - unreliable wifi
+    - weak signal
+    - poor connection
+    - unable to connect
+    - expensive wifi
+
+value_for_money:
+  display_name: "Value for Money"
+  rating_column: "value_for_money"
+  keywords:
+    - price
+    - cost
+    - fare
+    - ticket price
+    - value
+    - money
+    - fee
+    - fees
+    - charge
+    - charges
+    - airfare
+  positive_terms:
+    - good value
+    - excellent value
+    - value for money
+    - worth the money
+    - reasonable price
+    - affordable
+    - cheap fare
+    - fair price
+    - good deal
+  negative_terms:
+    - poor value
+    - bad value
+    - not worth the money
+    - overpriced
+    - expensive
+    - hidden fees
+    - extra charge
+    - high price
+    - waste of money
+    - unreasonable price
+
+punctuality:
+  display_name: "Punctuality"
+  rating_column: null
+  keywords:
+    - delay
+    - delayed
+    - late
+    - on time
+    - punctual
+    - cancellation
+    - cancelled
+    - canceled
+    - schedule
+    - rescheduled
+    - missed connection
+  positive_terms:
+    - on time
+    - departed on time
+    - arrived on time
+    - punctual
+    - no delay
+    - early arrival
+    - ahead of schedule
+  negative_terms:
+    - delayed flight
+    - long delay
+    - hours late
+    - cancelled flight
+    - missed connection
+    - schedule change
+    - overnight delay
+    - no explanation
+
+baggage:
+  display_name: "Baggage"
+  rating_column: null
+  keywords:
+    - baggage
+    - luggage
+    - bag
+    - suitcase
+    - baggage allowance
+    - checked baggage
+    - hand luggage
+    - carry-on
+    - baggage claim
+  positive_terms:
+    - quick baggage delivery
+    - generous allowance
+    - baggage arrived safely
+    - no baggage issue
+    - efficient baggage handling
+  negative_terms:
+    - lost baggage
+    - lost luggage
+    - damaged baggage
+    - damaged luggage
+    - delayed baggage
+    - baggage not arrived
+    - extra baggage fee
+    - small allowance
+
+booking_and_support:
+  display_name: "Booking and Customer Support"
+  rating_column: null
+  keywords:
+    - booking
+    - reservation
+    - website
+    - mobile app
+    - customer service
+    - customer support
+    - call center
+    - refund
+    - rebooking
+    - ticket change
+  positive_terms:
+    - easy booking
+    - simple booking
+    - user-friendly website
+    - quick response
+    - helpful support
+    - fast refund
+    - problem resolved
+    - easy rebooking
+  negative_terms:
+    - difficult booking
+    - booking problem
+    - website error
+    - app not working
+    - no response
+    - unable to contact
+    - poor customer service
+    - refund delay
+    - no refund
+    - unanswered calls
+
+aircraft_and_cleanliness:
+  display_name: "Aircraft and Cleanliness"
+  rating_column: null
+  keywords:
+    - aircraft
+    - plane
+    - airplane
+    - cabin
+    - cleanliness
+    - clean
+    - dirty
+    - toilet
+    - restroom
+    - lavatory
+    - interior
+  positive_terms:
+    - clean aircraft
+    - clean cabin
+    - spotless
+    - modern aircraft
+    - new aircraft
+    - well maintained
+    - clean toilet
+    - modern interior
+  negative_terms:
+    - dirty aircraft
+    - dirty cabin
+    - filthy cabin
+    - old aircraft
+    - worn interior
+    - poorly maintained
+    - smelly cabin
+    - dirty toilet
+
+safety_and_flight_operations:
+  display_name: "Safety and Flight Operations"
+  rating_column: null
+  keywords:
+    - safety
+    - safe
+    - unsafe
+    - pilot
+    - captain
+    - landing
+    - takeoff
+    - turbulence
+    - announcement
+    - technical issue
+  positive_terms:
+    - felt safe
+    - safe flight
+    - smooth landing
+    - smooth takeoff
+    - professional pilot
+    - calm flight
+    - informative captain
+    - smooth flight
+  negative_terms:
+    - felt unsafe
+    - unsafe flight
+    - rough landing
+    - hard landing
+    - severe turbulence
+    - no announcement
+    - technical problem
+    - emergency landing
+    - scary flight

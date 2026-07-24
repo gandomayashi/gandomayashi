@@ -1,0 +1,23 @@
+pandas
+numpy
+openpyxl
+xlsxwriter
+pyarrow
+matplotlib
+plotly
+kaleido
+wordcloud
+scikit-learn
+scipy
+nltk
+vaderSentiment
+pyyaml
+tqdm
+rapidfuzz
+
+# Testing (used by the tests/ folder, not by the pipeline itself)
+pytest
+
+# Optional: enable sentiment.method: "transformer" or "hybrid" in config/settings.yaml
+# transformers
+# torch

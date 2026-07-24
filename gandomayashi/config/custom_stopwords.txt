@@ -1,0 +1,62 @@
+# Editable stopword list (one word/phrase per line, lowercase).
+# Lines starting with '#' are ignored. This list is ADDED to the base English
+# stopword list used in text_preprocessor.py, keyword_analysis.py and
+# wordcloud_generator.py. Airline names are appended automatically at runtime
+# (see src/config.py: get_airline_name_stopwords) and do not need to be listed here.
+
+flight
+flights
+flew
+fly
+airline
+airlines
+plane
+airplane
+trip
+travel
+travelled
+traveled
+travelling
+traveling
+passenger
+passengers
+would
+could
+also
+really
+one
+us
+get
+got
+go
+went
+going
+even
+still
+much
+many
+lot
+lots
+way
+time
+times
+back
+took
+take
+taken
+told
+said
+say
+im
+ive
+dont
+didnt
+wasnt
+werent
+couldnt
+wouldnt
+review
+reviews
+review verified
+trip verified
+verified
