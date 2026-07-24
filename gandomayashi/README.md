@@ -25,7 +25,7 @@ For each of the 14 airlines and for the whole market it produces:
 - Comparison between numeric ratings and text-derived sentiment
 - Traveller-type (Solo/Couple/Family Leisure, Business) breakdowns
 - Monthly/quarterly/yearly trend analysis with rolling averages
-- Word clouds (overall/positive/negative/neutral, plus per-aspect)
+- One word cloud per airline (plus one for the whole market)
 - 18 standard charts per airline + a full set of 14-airline comparison charts
 - One consolidated Excel workbook plus several standalone workbooks
 
