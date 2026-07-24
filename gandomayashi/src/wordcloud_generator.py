@@ -1,6 +1,7 @@
-"""Word cloud generation: one overall word cloud per airline plus one for
-the whole market. White background, 300 DPI, stopwords and airline names
-excluded, saved independently under outputs/wordclouds/.
+"""Word cloud generation: one overall, one positive and one negative word
+cloud per airline, plus the same three for the whole market. White
+background, 300 DPI, stopwords and airline names excluded, saved
+independently under outputs/wordclouds/.
 """
 
 from __future__ import annotations
@@ -63,11 +64,27 @@ def save_wordcloud_image(text: str, output_path: Path, stopwords: set[str], sett
     return True
 
 
-def _generate_overall_cloud(df: pd.DataFrame, text_column: str, out_dir: Path, stopwords: set[str], settings: Settings) -> None:
+def _generate_overall_positive_negative_clouds(
+    df: pd.DataFrame, text_column: str, out_dir: Path, stopwords: set[str], settings: Settings
+) -> None:
     logger = get_logger()
     overall_text = " ".join(df[text_column].dropna().astype(str))
     if safe_call(logger, "overall wordcloud", save_wordcloud_image, overall_text, out_dir / "overall_wordcloud.png", stopwords, settings):
         logger.info("Wrote overall_wordcloud.png -> %s", out_dir)
+
+    if "sentiment_label" not in df.columns:
+        return
+    for label in ("positive", "negative"):
+        subset_text = " ".join(df.loc[df["sentiment_label"] == label, text_column].dropna().astype(str))
+        safe_call(
+            logger,
+            f"{label} wordcloud",
+            save_wordcloud_image,
+            subset_text,
+            out_dir / f"{label}_wordcloud.png",
+            stopwords,
+            settings,
+        )
 
 
 def generate_all_wordclouds(
@@ -77,19 +94,19 @@ def generate_all_wordclouds(
     output_root: Path,
     text_column: str = "comment_clean",
 ) -> None:
-    """Generate one overall word cloud per airline plus one for the market.
-    `aspect_df` is accepted for a stable call signature but is not used --
-    only a single overall cloud is produced per airline (no per-sentiment or
-    per-aspect breakdowns)."""
+    """Generate overall/positive/negative word clouds per airline plus the
+    same three for the market. `aspect_df` is accepted for a stable call
+    signature but is not used -- no per-aspect or neutral word clouds are
+    produced."""
     logger = get_logger()
     all_airlines = df["airline_name"].dropna().unique().tolist() if "airline_name" in df.columns else []
     stopwords = build_wordcloud_stopwords(all_airlines)
 
     market_dir = ensure_dir(output_root / "market")
-    _generate_overall_cloud(df, text_column, market_dir, stopwords, settings)
-    logger.info("Market word cloud written to %s", market_dir)
+    _generate_overall_positive_negative_clouds(df, text_column, market_dir, stopwords, settings)
+    logger.info("Market word clouds written to %s", market_dir)
 
     for airline, sub in df.groupby("airline_name"):
         airline_dir = ensure_dir(output_root / safe_slug(airline))
-        _generate_overall_cloud(sub, text_column, airline_dir, stopwords, settings)
-        logger.info("Word cloud written for %s -> %s", airline, airline_dir)
+        _generate_overall_positive_negative_clouds(sub, text_column, airline_dir, stopwords, settings)
+        logger.info("Word clouds written for %s -> %s", airline, airline_dir)
