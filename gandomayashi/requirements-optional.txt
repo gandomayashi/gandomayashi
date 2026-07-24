@@ -1,0 +1,15 @@
+# وابستگی‌های سنگین/اختیاری — فقط برای مراحل مدل‌سازی موضوعی پیشرفته (BERTopic)
+# و مدل‌های Transformer برای تحلیل احساسات لازم‌اند. نصب این‌ها زمان‌بر است و
+# نیاز به فضای دیسک بیشتری دارد؛ اگر روی سیستم شما GPU نیست، torch نسخه‌ی
+# CPU-only را نصب کنید.
+
+transformers>=4.40
+torch>=2.2
+sentence-transformers>=2.6
+bertopic>=0.16
+umap-learn>=0.5
+hdbscan>=0.8.33
+keybert>=0.8
+
+xgboost>=2.0
+shap>=0.45
