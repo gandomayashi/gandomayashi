@@ -19,8 +19,12 @@ _TOKEN_PATTERN = r"(?u)\b\w[\w_]*\b"
 
 
 def _join_tokens(token_lists: pd.Series) -> list[str]:
-    """لیست توکن‌های هر نظر را به یک رشته (ورودی Vectorizer) تبدیل می‌کند."""
-    return token_lists.apply(lambda tokens: " ".join(tokens) if isinstance(tokens, list) else "").tolist()
+    """لیست توکن‌های هر نظر را به یک رشته (ورودی Vectorizer) تبدیل می‌کند.
+
+    نکته: بعد از ذخیره/بازخوانی parquet، لیست‌های پایتون به numpy.ndarray
+    تبدیل می‌شوند؛ pd.api.types.is_list_like هر دو حالت را می‌پذیرد.
+    """
+    return token_lists.apply(lambda tokens: " ".join(tokens) if pd.api.types.is_list_like(tokens) else "").tolist()
 
 
 def top_ngrams_by_count(token_lists: pd.Series, ngram_range: tuple[int, int] = (1, 1), top_n: int = 30) -> pd.DataFrame:

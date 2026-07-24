@@ -20,7 +20,9 @@ logger = setup_logging()
 
 
 def _documents_from_tokens(token_lists: pd.Series) -> list[str]:
-    return token_lists.apply(lambda tokens: " ".join(tokens) if isinstance(tokens, list) else "").tolist()
+    # نکته: بعد از ذخیره/بازخوانی parquet، لیست‌های پایتون به numpy.ndarray
+    # تبدیل می‌شوند؛ pd.api.types.is_list_like هر دو حالت را می‌پذیرد.
+    return token_lists.apply(lambda tokens: " ".join(tokens) if pd.api.types.is_list_like(tokens) else "").tolist()
 
 
 def _topic_keywords(components_row: np.ndarray, vocab: np.ndarray, top_n: int = 10) -> list[str]:

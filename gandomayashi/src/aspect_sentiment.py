@@ -179,7 +179,9 @@ def analyze_aspects(df: pd.DataFrame, matcher: AspectMatcher | None = None,
     rows: list[dict] = []
     for _, row in df.iterrows():
         sentences = row.get(sentence_column)
-        if not isinstance(sentences, list):
+        # نکته: بعد از ذخیره/بازخوانی parquet، لیست‌های پایتون به numpy.ndarray
+        # تبدیل می‌شوند؛ pd.api.types.is_list_like هر دو حالت را می‌پذیرد.
+        if not pd.api.types.is_list_like(sentences):
             sentences = []
 
         for sentence in sentences:
