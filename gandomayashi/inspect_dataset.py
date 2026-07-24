@@ -33,9 +33,8 @@ from src.config import (
     get_output_folder,
     setup_logging,
 )
+from src.utils import discover_input_files, normalize_column_name, read_csv_with_fallback
 
-SUPPORTED_EXTENSIONS = {".xlsx", ".xls", ".csv"}
-TEMP_FILE_PREFIX = "~$"
 SAMPLE_VALUE_LIMIT = 8
 
 logger = setup_logging()
@@ -65,40 +64,6 @@ class InspectionResult:
     duplicate_summary: list[dict[str, Any]] = field(default_factory=list)
     schema_comparison: list[dict[str, Any]] = field(default_factory=list)
     errors: list[dict[str, Any]] = field(default_factory=list)
-
-
-def discover_input_files(folder: Path) -> list[Path]:
-    """تمام فایل‌های معتبر پوشه را پیدا می‌کند؛ فایل‌های موقت اکسل (پیشوند ~$) نادیده گرفته می‌شوند."""
-    if not folder.exists():
-        logger.error("پوشه‌ی ورودی پیدا نشد: %s", folder)
-        return []
-
-    files = [
-        path
-        for path in sorted(folder.iterdir())
-        if path.is_file()
-        and path.suffix.lower() in SUPPORTED_EXTENSIONS
-        and not path.name.startswith(TEMP_FILE_PREFIX)
-    ]
-    logger.info("%d فایل معتبر در «%s» پیدا شد.", len(files), folder)
-    return files
-
-
-def read_csv_with_fallback(path: Path) -> pd.DataFrame:
-    """چند encoding رایج را برای فایل‌های CSV به‌ترتیب امتحان می‌کند."""
-    encodings = ["utf-8-sig", "utf-8", "cp1252", "latin1"]
-    last_error: Exception | None = None
-
-    for encoding in encodings:
-        try:
-            return pd.read_csv(path, encoding=encoding)
-        except (UnicodeDecodeError, UnicodeError) as error:
-            last_error = error
-            continue
-
-    raise ValueError(
-        f"خواندن CSV با هیچ‌کدام از encoding های امتحان‌شده ممکن نشد: {encodings}"
-    ) from last_error
 
 
 def load_file(path: Path) -> LoadedFile:
@@ -294,10 +259,6 @@ def inspect_duplicates(loaded: LoadedFile, airline_name: str, result: Inspection
         "n_exact_duplicate_rows": n_exact_duplicate_rows,
         "n_duplicate_comment_texts": n_duplicate_comments,
     })
-
-
-def normalize_column_name(name: str) -> str:
-    return str(name).strip().lower().replace(" ", "_").replace("-", "_")
 
 
 def inspect_schema(loaded_files: list[LoadedFile], result: InspectionResult) -> None:

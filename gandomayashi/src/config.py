@@ -73,6 +73,23 @@ TRAVELLER_TYPE_MAPPING = {
     "family": "Family Leisure",
 }
 
+SEAT_TYPE_MAPPING = {
+    "economy": "Economy Class",
+    "economy class": "Economy Class",
+    "eco": "Economy Class",
+    "premium economy": "Premium Economy",
+    "premium economy class": "Premium Economy",
+    "premium eco": "Premium Economy",
+    "prem eco": "Premium Economy",
+    "premeco": "Premium Economy",
+    "business": "Business Class",
+    "business class": "Business Class",
+    "biz": "Business Class",
+    "biz class": "Business Class",
+    "first": "First Class",
+    "first class": "First Class",
+}
+
 VALID_RATING_MIN = 1
 VALID_RATING_MAX = 5
 MINIMUM_AVAILABLE_RATINGS = 2
