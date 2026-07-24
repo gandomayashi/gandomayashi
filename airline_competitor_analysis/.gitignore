@@ -1,0 +1,7 @@
+# generated charts / report -- regenerate with:
+#   python competitor_analysis.py --data-dir data/raw --out output
+output/*
+!output/.gitkeep
+
+__pycache__/
+*.pyc
