@@ -90,6 +90,12 @@ SEAT_TYPE_MAPPING = {
     "first class": "First Class",
 }
 
+# این کلمات هنگام حذف stopword عمومی نگه داشته می‌شوند چون برای تحلیل احساس
+# حیاتی‌اند (منفی‌ساز، تشدیدکننده، تضاد).
+NEGATION_WORDS = ["not", "no", "never", "neither", "nor", "without", "hardly", "barely"]
+INTENSIFIER_WORDS = ["very", "extremely", "really", "highly", "absolutely", "too", "quite", "slightly", "somewhat"]
+CONTRAST_WORDS = ["but", "however", "although", "though", "yet", "while", "despite"]
+
 VALID_RATING_MIN = 1
 VALID_RATING_MAX = 5
 MINIMUM_AVAILABLE_RATINGS = 2
