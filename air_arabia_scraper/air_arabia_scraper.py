@@ -102,6 +102,20 @@ _NORMALIZED_FIELD_LOOKUP: Dict[str, str] = {
     _normalize_title(key): key for key in FIELD_MAPPING
 }
 
+
+def _titles_match(expected_title: Optional[str], actual_title: Optional[str]) -> bool:
+    """Check whether two page `<title>` values refer to the same airline.
+
+    Used to detect the case where a page number goes past an airline's real
+    review count and the site's pagination silently falls back to unrelated
+    content (a different airline, or a site-wide archive) instead of
+    returning 404 or an empty list. Permissive (returns True) when either
+    title is missing, since there's nothing to compare against yet.
+    """
+    if not expected_title or not actual_title:
+        return True
+    return _normalize_title(expected_title) == _normalize_title(actual_title)
+
 RATING_COLUMNS = [
     "seat_comfort",
     "cabin_staff_service",
@@ -356,11 +370,19 @@ def scrape_page(
     session: requests.Session,
     page_number: int,
     base_url_template: str = BASE_URL,
+    expected_title: Optional[str] = None,
 ) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
     """Fetch and parse all reviews on a single page.
 
+    expected_title, when given, is the page `<title>` captured from an
+    earlier successful page for this airline; if the current page's title
+    doesn't match it, the page is treated as invalid (status
+    "airline_mismatch") and its reviews are discarded, since this happens
+    when a page number goes past the airline's real review count and the
+    site falls back to unrelated content instead of a clean 404/empty page.
+
     Returns (reviews, log_record). log_record["status"] is one of:
-    "ok", "empty", "not_found", "error".
+    "ok", "empty", "not_found", "error", "airline_mismatch".
     """
     page_url = base_url_template.format(page_number=page_number)
     log_record: Dict[str, Any] = {
@@ -387,12 +409,27 @@ def scrape_page(
 
     log_record["http_status"] = response.status_code
     soup = BeautifulSoup(response.text, "html.parser")
+    page_title = soup.title.get_text(strip=True) if soup.title else ""
+    log_record["page_title"] = page_title
+
     review_elements = soup.select('div[id^="anchor"]')
     log_record["reviews_found"] = len(review_elements)
 
     if not review_elements:
         log_record["status"] = "empty"
         logger.warning("Page %s: no reviews found at %s", page_number, page_url)
+        return [], log_record
+
+    if not _titles_match(expected_title, page_title):
+        log_record.update(
+            status="airline_mismatch",
+            error_message=(
+                f"Page title changed from '{expected_title}' to '{page_title}'. "
+                "This page is likely past the airline's real review count and the "
+                "site returned unrelated content; discarding it to avoid mixing in wrong data."
+            ),
+        )
+        logger.error("Page %s: %s", page_number, log_record["error_message"])
         return [], log_record
 
     logger.info("Page %s: %s reviews found", page_number, len(review_elements))
@@ -534,11 +571,15 @@ def main() -> None:
         logger.info("Resuming: %s existing reviews loaded from %s", len(existing_ids), output_file)
 
     log_records: List[Dict[str, Any]] = []
+    expected_title: Optional[str] = None
 
     for page_number in range(args.start_page, args.end_page + 1):
         logger.info("Starting page %s of %s", page_number, args.end_page)
-        reviews, log_record = scrape_page(session, page_number, base_url_template)
+        reviews, log_record = scrape_page(session, page_number, base_url_template, expected_title)
         log_records.append(log_record)
+
+        if expected_title is None and log_record.get("page_title"):
+            expected_title = log_record["page_title"]
 
         for review in reviews:
             review_id = review["review_id"]
@@ -551,6 +592,10 @@ def main() -> None:
 
         if log_record["status"] == "not_found":
             logger.error("Page %s returned 404. Stopping scraping.", page_number)
+            break
+
+        if log_record["status"] == "airline_mismatch":
+            logger.error("Page %s no longer matches '%s'. Stopping scraping.", page_number, airline_slug)
             break
 
         if log_record["status"] == "empty" and STOP_ON_EMPTY_PAGE:

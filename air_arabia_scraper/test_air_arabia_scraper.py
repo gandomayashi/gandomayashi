@@ -7,6 +7,7 @@ Run from inside the air_arabia_scraper directory with:
 from bs4 import BeautifulSoup
 
 from air_arabia_scraper import (
+    _titles_match,
     clean_text,
     extract_review_table,
     extract_star_rating,
@@ -210,3 +211,21 @@ def test_parse_review_end_to_end():
     assert row["page_number"] == 1
     assert row["source_url"] == "https://example.com/page/1/"
     assert len(row["review_id"]) == 64
+
+
+def test_titles_match_identical():
+    assert _titles_match("Air Arabia Customer Reviews - SKYTRAX", "Air Arabia Customer Reviews - SKYTRAX") is True
+
+
+def test_titles_match_whitespace_case_insensitive():
+    assert _titles_match("Air Arabia Customer Reviews - SKYTRAX", "  air arabia customer reviews - skytrax  ") is True
+
+
+def test_titles_match_detects_different_airline():
+    assert _titles_match("Air Arabia Customer Reviews - SKYTRAX", "Emirates Customer Reviews - SKYTRAX") is False
+
+
+def test_titles_match_permissive_when_missing():
+    assert _titles_match(None, "Emirates Customer Reviews - SKYTRAX") is True
+    assert _titles_match("Air Arabia Customer Reviews - SKYTRAX", None) is True
+    assert _titles_match(None, None) is True
